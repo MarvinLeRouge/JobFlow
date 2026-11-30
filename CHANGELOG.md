@@ -160,5 +160,6 @@ run `git-cliff -o CHANGELOG.md`.
 - *(deps)* Bump actions/setup-node from 4 to 7
 - *(deps)* Bump astral-sh/setup-uv
 - *(deps-dev)* Bump ruff
+- *(deps-dev)* Bump ruff
 
 
