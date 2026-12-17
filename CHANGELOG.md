@@ -162,5 +162,8 @@ run `git-cliff -o CHANGELOG.md`.
 - *(deps)* Bump astral-sh/setup-uv
 - *(deps-dev)* Bump ruff
 - *(deps-dev)* Bump ruff
+- *(deps)* Bump filelock from 4.2.10 to 4.3.0
+- *(deps)* Bump the minor-and-patch group across 1 directory with 2 updates
+- *(deps)* Bump the actions group across 1 directory with 2 updates
 
 
