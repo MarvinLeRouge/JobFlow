@@ -68,6 +68,12 @@ Modified files:
 - Python: [Ruff](https://docs.astral.sh/ruff/) for linting and formatting, enforced by `pre-commit` and CI; [mypy](https://mypy-lang.org/) for type checking, enforced by `pre-commit`
 - Tests: `pytest`, mirroring the source structure under `tests/`
 
+## Pull requests
+
+- Title: `type(scope): summary (TYPE-NNN)`, the Conventional Commits summary plus the roadmap task ID, 72 characters at most.
+- Description: the sections of `.github/pull_request_template.md`, in order: `Summary`, `After merge` (only when there are manual steps), `Test plan`.
+- One task per pull request.
+
 ## Code of Conduct
 
 This project follows a [Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold it.

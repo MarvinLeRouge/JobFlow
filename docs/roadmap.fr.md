@@ -19,3 +19,4 @@
 - [x] CI-005 - Analyser les modifications indexées avec gitleaks dans le hook pre-commit
 - [x] CHORE-002 - Vérifier les types avec mypy dans le hook pre-commit (12 erreurs de typage corrigées)
 - [x] DOCS-001 - Rédiger le contexte produit (pipeline d'alertes emploi et suivi des candidatures)
+- [x] CHORE-003 - Modèle de pull request standard et règle de titre de PR dans CONTRIBUTING
