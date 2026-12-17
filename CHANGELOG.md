@@ -148,6 +148,7 @@ run `git-cliff -o CHANGELOG.md`.
 - *(coverage)* Raise the coverage floor to 85% (CI-004)
 - *(security)* Scan staged changes for secrets with gitleaks (CI-005)
 - *(types)* Type-check the code with mypy in pre-commit (CHORE-002)
+- *(github)* Adopt the standard pull request template (CHORE-003)
 
 
 ### Chore

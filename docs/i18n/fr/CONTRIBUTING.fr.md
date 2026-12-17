@@ -70,6 +70,12 @@ Note : le message de commit lui-même reste en anglais, y compris pour ce dépô
 - Python : [Ruff](https://docs.astral.sh/ruff/) pour le lint et le formatage, appliqué par `pre-commit` et la CI ; [mypy](https://mypy-lang.org/) pour la vérification des types, appliqué par `pre-commit`
 - Tests : `pytest`, en miroir de la structure du code source sous `tests/`
 
+## Pull requests
+
+- Titre : `type(scope): summary (TYPE-NNN)`, le résumé Conventional Commits suivi de l'ID de tâche de la roadmap, 72 caractères maximum.
+- Description : les sections de `.github/pull_request_template.md`, dans l'ordre : `Summary`, `After merge` (seulement s'il y a des étapes manuelles), `Test plan`.
+- Une tâche par pull request.
+
 ## Code de conduite
 
 Ce projet suit un [Code de conduite](CODE_OF_CONDUCT.fr.md). En y participant, vous êtes tenu de le respecter.
