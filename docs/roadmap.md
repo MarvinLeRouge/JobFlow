@@ -20,3 +20,4 @@
 - [x] CHORE-002 - Type-check the code with mypy in the pre-commit hook (12 typing errors fixed)
 - [x] DOCS-001 - Write the product context (job alert pipeline and application tracker)
 - [x] CHORE-003 - Standard pull request template and PR title rule in CONTRIBUTING
+- [x] CHORE-004 - Dependabot waits 7 days before proposing a newly published version (`cooldown` on every ecosystem), against malicious or unstable releases pulled in on day one; security updates are not delayed
