@@ -6,13 +6,12 @@
 
 > *Pipeline de données Python qui transforme les alertes emploi de plusieurs plateformes en un Google Sheet unique, dédoublonné et toujours à jour : ingestion via l'API Gmail, parsing par plateforme, dédoublonnage inter-sources et garde-fou d'erreur protégeant la feuille de production.*
 
-![Status](https://img.shields.io/badge/Status-Production-brightgreen)
-![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
-[![codecov](https://codecov.io/gh/MarvinLeRouge/JobFlow/graph/badge.svg)](https://codecov.io/gh/MarvinLeRouge/JobFlow)
-![Tests](https://img.shields.io/badge/Tests-360%20passants-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white)
+[![CI](https://github.com/MarvinLeRouge/JobFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/JobFlow/actions)
+[![Coverage](https://img.shields.io/codecov/c/github/MarvinLeRouge/JobFlow?label=coverage&logo=codecov)](https://app.codecov.io/gh/MarvinLeRouge/JobFlow)
 [![License](https://img.shields.io/github/license/MarvinLeRouge/JobFlow?cacheSeconds=3600)](LICENSE)
 
----
+## Concept
 
 Pipeline Python de traitement des alertes emploi reçues par email.
 Les offres sont récupérées depuis Gmail, extraites des fichiers `.eml`, dédoublonnées, puis synchronisées dans Google Sheets.

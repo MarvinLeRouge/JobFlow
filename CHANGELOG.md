@@ -103,6 +103,7 @@ run `git-cliff -o CHANGELOG.md`.
 - *(readme)* Fix pipeline step count from four to five
 - *(readme)* Add gmail_labeling step to overview diagram
 - Write the product context (DOCS-001)
+- *(readme)* Align introduction with the portfolio
 
 
 ### Testing
