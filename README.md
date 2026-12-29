@@ -6,13 +6,12 @@
 
 > *Python data pipeline that turns job alert emails from several providers into a single deduplicated, always-current Google Sheet: Gmail API ingestion, per-provider parsing, cross-source deduplication, and an error gate protecting the production sheet.*
 
-![Status](https://img.shields.io/badge/Status-Production-brightgreen)
-![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
-[![codecov](https://codecov.io/gh/MarvinLeRouge/JobFlow/graph/badge.svg)](https://codecov.io/gh/MarvinLeRouge/JobFlow)
-![Tests](https://img.shields.io/badge/Tests-360%20passing-brightgreen)
+![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white)
+[![CI](https://github.com/MarvinLeRouge/JobFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/JobFlow/actions)
+[![Coverage](https://img.shields.io/codecov/c/github/MarvinLeRouge/JobFlow?label=coverage&logo=codecov)](https://app.codecov.io/gh/MarvinLeRouge/JobFlow)
 [![License](https://img.shields.io/github/license/MarvinLeRouge/JobFlow?cacheSeconds=3600)](LICENSE)
 
----
+## Concept
 
 Python pipeline for processing job alert emails.
 Offers are fetched from Gmail, extracted from `.eml` files, deduplicated, and synced into Google Sheets.
