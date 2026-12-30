@@ -18,7 +18,7 @@ Each stage is a standalone script with its own dry-run mode, driven by a single 
 
 ## Provider parsers: one regex-based module per provider, not a generic scraper
 
-`extract/providers/` has one file per job alert provider (France Travail, Indeed, LinkedIn, Meteojob, Jobijoba, Talent.com), each with its own hand-written regexes against that provider's specific HTML email template.
+`extract/providers/` has one file per job alert provider (France Travail, Indeed, LinkedIn, Meteojob, Jobijoba, Talent.com, JobLeads), each with its own hand-written regexes against that provider's specific HTML email template.
 
 A generic, configuration-driven HTML scraper was not worth building: these are marketing emails, not a public API, and each provider's template has its own quirks that a shared abstraction would have to special-case anyway (see the inline comments in `extract/providers/*.py` — e.g. Jobijoba's redirect link opening *before* the title text it belongs to, or LinkedIn's company/location line sitting ~4200 characters after the job link in the raw HTML). Six small, independently testable functions turned out simpler than one flexible one.
 
@@ -28,7 +28,7 @@ A generic, configuration-driven HTML scraper was not worth building: these are m
 
 `rename_eml.py` already deduplicates at the email level, by Message-ID: the same alert email can't be processed twice. That's not enough on its own, because the *same job posting* routinely gets sent by several providers at once (e.g. LinkedIn and Indeed both relaying the same listing).
 
-`extract_eml.py` adds a second, cross-provider dedup key (`Cle_dedup`, see [README.md](../README.md#deduplication)) built from the normalized company, city and a stop-word-stripped title slug — deliberately fuzzy (case/accent-insensitive, no punctuation) rather than an exact string match, since the same offer's title/company text is rarely byte-identical across two providers' templates.
+`extract_eml.py` adds a second, cross-provider dedup key (`Cle_dedup`, see [README.md](../README.md#-deduplication)) built from the normalized company, city and a stop-word-stripped title slug — deliberately fuzzy (case/accent-insensitive, no punctuation) rather than an exact string match, since the same offer's title/company text is rarely byte-identical across two providers' templates.
 
 ---
 
