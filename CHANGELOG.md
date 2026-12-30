@@ -104,6 +104,7 @@ run `git-cliff -o CHANGELOG.md`.
 - *(readme)* Add gmail_labeling step to overview diagram
 - Write the product context (DOCS-001)
 - *(readme)* Align introduction with the portfolio
+- *(readme)* Align sections with the portfolio
 
 
 ### Testing

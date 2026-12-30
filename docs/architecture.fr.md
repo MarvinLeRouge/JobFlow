@@ -18,7 +18,7 @@ Chaque étape est un script autonome avec son propre mode dry-run, piloté par u
 
 ## Parseurs providers : un module par provider basé sur des regex, pas un scraper générique
 
-`extract/providers/` contient un fichier par provider d'alerte emploi (France Travail, Indeed, LinkedIn, Meteojob, Jobijoba, Talent.com), chacun avec ses propres regex écrites à la main pour le template HTML spécifique de ce provider.
+`extract/providers/` contient un fichier par provider d'alerte emploi (France Travail, Indeed, LinkedIn, Meteojob, Jobijoba, Talent.com, JobLeads), chacun avec ses propres regex écrites à la main pour le template HTML spécifique de ce provider.
 
 Un scraper HTML générique piloté par config n'aurait pas valu le coup : ce sont des emails marketing, pas une API publique, et le template de chaque provider a ses propres bizarreries qu'une abstraction partagée aurait dû gérer au cas par cas de toute façon (voir les commentaires inline dans `extract/providers/*.py` — ex : le lien de redirection de Jobijoba qui s'ouvre *avant* le titre auquel il appartient, ou la ligne entreprise/lieu de LinkedIn qui se trouve ~4200 caractères après le lien de l'offre dans le HTML brut). Six petites fonctions testables indépendamment se sont avérées plus simples qu'une seule fonction flexible.
 
@@ -28,7 +28,7 @@ Un scraper HTML générique piloté par config n'aurait pas valu le coup : ce so
 
 `rename_eml.py` dédoublonne déjà au niveau email, par Message-ID : le même email d'alerte ne peut pas être traité deux fois. Ça ne suffit pas en soi, car la *même offre* est régulièrement envoyée par plusieurs providers en même temps (ex : LinkedIn et Indeed relayant tous les deux la même annonce).
 
-`extract_eml.py` ajoute une seconde clé de dédup cross-provider (`Cle_dedup`, voir [README.fr.md](../README.fr.md#déduplication)) construite à partir de l'entreprise normalisée, de la ville et d'un slug de titre débarrassé des mots vides — volontairement floue (insensible à la casse/aux accents, sans ponctuation) plutôt qu'une correspondance exacte, car le texte titre/entreprise d'une même offre est rarement identique au caractère près entre les templates de deux providers.
+`extract_eml.py` ajoute une seconde clé de dédup cross-provider (`Cle_dedup`, voir [README.fr.md](../README.fr.md#-déduplication)) construite à partir de l'entreprise normalisée, de la ville et d'un slug de titre débarrassé des mots vides — volontairement floue (insensible à la casse/aux accents, sans ponctuation) plutôt qu'une correspondance exacte, car le texte titre/entreprise d'une même offre est rarement identique au caractère près entre les templates de deux providers.
 
 ---
 

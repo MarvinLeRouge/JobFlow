@@ -7,11 +7,11 @@
 > *Pipeline de données Python qui transforme les alertes emploi de plusieurs plateformes en un Google Sheet unique, dédoublonné et toujours à jour : ingestion via l'API Gmail, parsing par plateforme, dédoublonnage inter-sources et garde-fou d'erreur protégeant la feuille de production.*
 
 ![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white)
-[![CI](https://github.com/MarvinLeRouge/JobFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/JobFlow/actions)
+[![CI](https://github.com/MarvinLeRouge/JobFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/MarvinLeRouge/JobFlow/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/codecov/c/github/MarvinLeRouge/JobFlow?label=coverage&logo=codecov)](https://app.codecov.io/gh/MarvinLeRouge/JobFlow)
 [![License](https://img.shields.io/github/license/MarvinLeRouge/JobFlow?cacheSeconds=3600)](LICENSE)
 
-## Concept
+## 💡 Concept
 
 Pipeline Python de traitement des alertes emploi reçues par email.
 Les offres sont récupérées depuis Gmail, extraites des fichiers `.eml`, dédoublonnées, puis synchronisées dans Google Sheets.
@@ -20,7 +20,22 @@ Voir [docs/architecture.fr.md](docs/architecture.fr.md) pour les choix de concep
 
 ---
 
-## Fonctionnement général
+## 🧱 Stack technique
+
+| Couche | Technologie |
+|---|---|
+| Langage | ![Python](https://img.shields.io/badge/Python_3.14-3776AB?logo=python&logoColor=white&style=flat-square) |
+| Fetch email | ![Gmail API](https://img.shields.io/badge/Gmail_API-EA4335?logo=gmail&logoColor=white&style=flat-square) OAuth2 |
+| Sync feuille | ![Google Sheets API](https://img.shields.io/badge/Google_Sheets_API-34A853?logo=googlesheets&logoColor=white&style=flat-square) |
+| Géocodage fallback | ![OpenStreetMap](https://img.shields.io/badge/Nominatim_(OSM)-7EBC6F?logo=openstreetmap&logoColor=white&style=flat-square) |
+| Tests | ![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white&style=flat-square) |
+| Linting | ![Ruff](https://img.shields.io/badge/Ruff-D7FF64?logo=ruff&logoColor=black&style=flat-square) |
+| Typage | ![mypy](https://img.shields.io/badge/mypy-2A6DB2?logo=python&logoColor=white&style=flat-square) |
+| Pre-commit | ![pre-commit](https://img.shields.io/badge/pre--commit-FAB040?logo=precommit&logoColor=black&style=flat-square) |
+
+---
+
+## 🏗️ Architecture
 
 ```
 fetch_gmail.py        ← récupération via l'API Gmail, OAuth2, routage vers sources/<provider>/
@@ -44,7 +59,7 @@ output/import_YYYYMMDD.csv  ← nouvelles offres du run, toujours produit
 
 ---
 
-## Scripts
+## 📜 Scripts
 
 ### `fetch_gmail.py`
 
@@ -62,8 +77,6 @@ Nécessite une configuration OAuth2 Gmail préalable (une seule fois), voir `doc
 
 Fichiers écrits : fichiers `.eml` dans `sources/<provider>/`, `logs/email_ledger.json`.
 
----
-
 ### `rename_eml.py`
 
 Renomme les fichiers `.eml` au format `yyyymmdd-hhmm-nom.eml`, détecte les doublons par Message-ID, et vérifie que chaque fichier est dans le bon dossier provider.
@@ -76,8 +89,6 @@ uv run rename_eml.py --purge      # vider sources/_duplicates/
 ```
 
 Fichiers écrits : `logs/email_ledger.json`.
-
----
 
 ### `extract_eml.py`
 
@@ -95,9 +106,7 @@ Fichiers écrits :
 - `output/import_YYYYMMDD.csv` - nouvelles lignes du run uniquement, à importer dans Sheets
 - `logs/email_ledger.json`, `logs/extraction_history.csv`, `logs/YYYYMMDD-HHMM_extraction.log`
 
-Providers supportés : France Travail, Indeed (alertes + match direct), LinkedIn, Meteojob, Jobijoba, Talent.com.
-
----
+Providers supportés : France Travail, Indeed (alertes + match direct), LinkedIn, Meteojob, Jobijoba, Talent.com, JobLeads.
 
 ### `sheets_sync.py`
 
@@ -115,8 +124,6 @@ Il ne regarde que le `output/import_YYYYMMDD.csv` du **jour même**. Si `extract
 
 Fichiers écrits : rien de durable en local à part `logs/sheets_sync_error.json` en cas d'échec ; la feuille elle-même est la seule sortie persistante.
 
----
-
 ### `sheets_sync_recovery.py`
 
 Déclenchement manuel uniquement - jamais appelé par `run_pipeline.py`. Comme `sheets_sync.py` ne regarde que le CSV d'import du **jour même** (voir ci-dessus), un échec non acquitté un jour donné suivi d'un run normal un jour plus tard laisse silencieusement les lignes de ce jour-là orphelines pour toujours : elles ne sont jamais resynchronisées, et le suivi du "plus haut ID" de la feuille les a déjà dépassées, donc rien en aval ne remarque le trou de lui-même. Ce script détecte et répare exactement ce cas.
@@ -131,8 +138,6 @@ Compare chaque ID d'offre de la colonne A de la feuille avec `output/offres.csv`
 Si `output/offres.csv` elle-même a un trou, c'est une anomalie différente et plus grave - le script refuse de deviner et lève une exception plutôt que d'essayer de la corriger.
 
 Sûr à relancer après une interruption (par ex. en cas de dépassement du quota d'écriture par minute de l'API Sheets en plein rattrapage d'un gros volume) : il relit l'état réel de la feuille au début de chaque run, donc les séquences déjà écrites cessent simplement d'apparaître comme manquantes.
-
----
 
 ### `run_pipeline.py`
 
@@ -149,8 +154,6 @@ uv run run_pipeline.py --since-days 30  # premier run, aucun historique de fetch
 Fail-fast : le pipeline s'arrête à la première étape qui échoue, pour qu'une étape suivante ne s'exécute jamais sur un état laissé incohérent par une étape précédente. Il s'arrête aussi avant l'étape 1 si `sheets_sync.py` porte une erreur non acquittée d'un run précédent (voir le verrou d'erreur ci-dessus).
 
 Le périmètre de l'étape `gmail_labeling` est capturé *avant* que `extract_eml` ne s'exécute (les entrées `PENDING` du ledger à ce moment-là), pas recalculé après coup - donc elle n'agit jamais que sur le delta de ce run, jamais un balayage rétroactif de tout le ledger.
-
----
 
 ### `gmail_labeling.py`
 
@@ -175,8 +178,6 @@ gmail_labeling.run(ids, dry_run=True)  # retirer dry_run une fois le compte vér
 "
 ```
 
----
-
 ### `gmail_cleanup.py`
 
 Déclenché manuellement uniquement - jamais appelé par `run_pipeline.py` ni `login_pipeline_check.py`. Met à la corbeille les emails déjà labellisés (`Recherche emploi`), mais seulement ceux que le ledger local confirme avoir été réellement traités par ce pipeline.
@@ -191,8 +192,6 @@ Le label Gmail seul n'est jamais un signal de suppression fiable : le script tro
 Utilise `messages.trash` (récupérable 30 jours), jamais de suppression définitive. Naturellement idempotent : Gmail exclut les emails déjà à la corbeille des résultats de recherche par label, donc un second passage ne trouve plus rien à faire, aucun état séparé à suivre.
 
 Remarque : le compteur de label dans l'interface Gmail affiche le nombre de conversations (threads), pas le nombre de messages individuels - le script, lui, rapporte toujours des comptes de messages, donc les deux chiffres peuvent légitimement différer si un candidat partage un fil avec d'autres messages.
-
----
 
 ### `login_pipeline_check.py`
 
@@ -209,8 +208,6 @@ Sans `--prompt`, il vérifie `logs/last_pipeline_check.json` (un marqueur dédi�
 
 **Configuration locale one-time** (non gérée par ce dépôt) : voir [Autostart](docs/operations.fr.md#autostart-vérification-déclenchée-au-login) dans la doc d'exploitation.
 
----
-
 ### `inspect_sheet_formatting.py`
 
 Outil de diagnostic ponctuel construit pendant le spike de faisabilité de `sheets_sync.py`, ne fait pas partie du pipeline habituel. Affiche les formules de cellules, les règles de validation des données et la mise en forme conditionnelle d'une feuille, lues directement via l'API Sheets, pour inspecter précisément ce qui doit être reproduit.
@@ -223,13 +220,143 @@ uv run inspect_sheet_formatting.py <spreadsheet_id> <sheet_name>
 
 ---
 
-## Exploitation
+## 📒 Le ledger (`logs/email_ledger.json`)
+
+Fichier de suivi partagé entre `fetch_gmail.py`, `rename_eml.py` et `extract_eml.py`, qui remplace l'ancien `logs/eml_index.csv`. C'est un unique objet JSON indexé par Message-ID, une entrée par email :
+
+```json
+{
+  "<msg-1@example.com>": {
+    "gmail_id": "18f2a9c7b3e4d501",
+    "fichier": "indeed/20260806-1032-foo.eml",
+    "date_email": "2026-08-06T10:32:00+0200",
+    "fetched_at": "2026-08-06T10:35:12Z",
+    "indexed_at": "2026-08-06T10:35:12Z",
+    "statut_extraction": "PENDING"
+  }
+}
+```
+
+- `gmail_id` : l'ID du message côté API Gmail. `"before_gmail_api"` pour les entrées issues de la migration depuis l'ancien `eml_index.csv`, `"manual"` pour les fichiers indexés par `rename_eml.py` sans jamais avoir été récupérés via l'API (déposés à la main dans `sources/`).
+- `fichier` : chemin du fichier relatif à `sources/`.
+- `date_email` : l'en-tête `Date` de l'email, converti en timestamp ISO 8601 avec décalage horaire.
+- `fetched_at` : timestamp UTC du téléchargement par `fetch_gmail.py`. Pour les entrées migrées depuis l'ancien `eml_index.csv`, il prend la même valeur que `indexed_at` (colonne `Date_indexation` d'origine), il n'est pas vide.
+- `indexed_at` : timestamp UTC du dernier passage de `rename_eml.py` sur ce fichier.
+- `statut_extraction` : `PENDING`, `OK`, `PARTIEL`, `ERREUR` ou `IGNORE`, renseigné par `extract_eml.py` une fois le fichier traité.
+
+---
+
+## 🧹 Déduplication
+
+La clé de dédup (`Cle_dedup`) est construite à partir de :
+- l'entreprise normalisée (minuscules, sans accents ni tirets)
+- la ville normalisée
+- un slug du titre (sans mots vides ni mentions H/F, tronqué à 25 caractères)
+
+Format : `entreprise|ville|titreslugtronque`
+
+Si une offre avec la même clé existe déjà dans `offres.csv`, la colonne `Doublon_ID` est renseignée avec l'ID de la première occurrence.
+
+---
+
+## 🚫 Blacklist de titres
+
+Les termes définis dans `blacklist_titres` (config.json) sont recherchés dans le titre à chaque extraction, sans sensibilité à la casse ni aux accents.
+
+Si un titre correspond :
+- `Raison_exclusion` : `Blacklisté: <terme>`
+- `Notes` : `⛔ Blacklisté: <terme>`
+
+La ligne est conservée dans le CSV et importée normalement dans Sheets.
+
+---
+
+## 🎓 Détection stage/alternance
+
+Les termes définis dans `stage_alternance_titres` (config.json, ex : "stage", "alternance") sont
+recherchés dans le titre à chaque extraction, sans sensibilité à la casse ni aux accents, de la
+même façon que la blacklist de titres. Ce test n'est effectué que si le titre n'est pas déjà
+blacklisté.
+
+Si un titre correspond : `Raison_exclusion` prend la valeur `Stage/Alternance`, une des valeurs
+déjà présentes dans la liste déroulante de la colonne R.
+
+La ligne est conservée dans le CSV et importée normalement dans Sheets.
+
+---
+
+## 🔍 Détection hors stack
+
+Les tags définis dans `hors_stack_tags` (config.json, ex : "Java", "C++", "C#", ".Net") sont
+comparés à la colonne `Stack` détectée pour l'offre. Ce test n'est effectué que si le titre n'est
+pas déjà blacklisté ni marqué comme stage/alternance.
+
+Si le `Stack` contient un de ces tags : `Raison_exclusion` prend la valeur `Hors stack`, une des
+valeurs déjà présentes dans la liste déroulante de la colonne R. Comme le détecteur de stack
+recherche des mots entiers, "Java" ne matche jamais une mention de "JavaScript" (taggée `JS`), donc
+une offre JS/TS n'est pas concernée ici.
+
+La ligne est conservée dans le CSV et importée normalement dans Sheets.
+
+---
+
+## 📗 Google Sheets
+
+**Import :** désormais automatisé par `sheets_sync.py` (voir ci-dessus). L'import manuel (Données → Importer → Ajouter à la fin de la feuille, en sélectionnant `output/import_YYYYMMDD.csv`) n'est plus le chemin normal, mais reste utilisable en secours si `sheets_sync.py` est bloqué ou indisponible.
+
+**Mise en forme conditionnelle** (configurée une fois sur la feuille, plage `A2:U`) :
+
+| Priorité | Couleur | Formule | Signification |
+|----------|---------|---------|---------------|
+| 1 (haute) | 🟡 Jaune | `=$H2<>""` | Doublon |
+| 2 | 🔴 Rouge | `=ISNUMBER(SEARCH("Blacklist";$T2))` | Blacklisté |
+
+> Colonnes de référence : A=ID, B=Traite, C=Date_decouverte, D=Source, E=Titre, F=Entreprise, G=Cle_dedup, H=Doublon_ID, I=Ville, J=Dept, K=Type_contrat, L=Salaire_min, M=Salaire_max, N=URL, O=URL_qualite, P=URL_redirect, Q=Stack, R=Raison_exclusion, S=Date_candidature, T=Notes, U=Message_ID
+>
+> Les colonnes A à T n'ont pas changé depuis avant l'intégration Gmail. `Message_ID` a été ajoutée en dernière position (U) plutôt qu'insérée, pour que les formules de mise en forme conditionnelle ci-dessus (et toute autre formule référençant une colonne par sa lettre) continuent de fonctionner sans modification.
+>
+> La feuille porte aussi deux autres règles au niveau des lignes non détaillées ici (surlignage alternance/stage, désormais redondant avec la détection en amont décrite dans [Détection stage/alternance](#-détection-stagealternance), et surlignage du statut "En cours", ce dernier limité à la colonne A). `sheets_sync.py` étend automatiquement la plage de lignes des quatre règles quand il ajoute de nouvelles lignes, en conservant la portée de colonnes propre à chacune.
+
+---
+
+## 🔌 Ajouter un provider
+
+1. Créer `sources/<provider>/`
+2. Ajouter une entrée dans `config/scraping_patterns.json`
+3. Implémenter `extract_<provider>(html, msg, patterns)` dans un nouveau `extract/providers/<provider>.py`
+4. L'importer et l'ajouter dans la table `EXTRACTORS` de `extract/providers/__init__.py`
+5. Ajouter des tests dans `tests/extract/providers/test_<provider>.py`
+6. Tester : `uv run extract_eml.py --dry-run`
+
+---
+
+## 🚀 Démarrage
+
+**Prérequis** : [uv](https://docs.astral.sh/uv/) (il installe Python 3.14 si besoin), un projet Google Cloud avec l'API Gmail et l'API Google Sheets activées, et un Google Sheet contenant l'onglet des offres et l'onglet de référence décrits dans [Configuration](#️-configuration).
+
+```bash
+git clone https://github.com/MarvinLeRouge/JobFlow.git && cd JobFlow
+uv sync
+cp config/config.local.json.example config/config.local.json   # puis renseigner l'ID de la feuille
+```
+
+Créer le client OAuth et l'enregistrer sous le nom `credentials.json` à la racine du projet, en suivant [docs/setup_gmail_auth.fr.md](docs/setup_gmail_auth.fr.md). Puis :
+
+```bash
+uv run run_pipeline.py --dry-run --since-days 30   # simuler le premier run
+uv run run_pipeline.py --since-days 30             # premier run : emails des 30 derniers jours
+uv run run_pipeline.py                             # tous les runs suivants
+```
+
+Le navigateur ouvre un écran de consentement Google la première fois que chaque accès est nécessaire : lecture de Gmail, écriture dans la feuille, puis étiquetage des emails. Le run réel marque les emails traités comme lus et les archive dans Gmail.
+
+### Exploitation
 
 Configuration OAuth2 (Gmail, Sheets, étiquetage Gmail), autostart, et récupération après échec de synchronisation : voir [docs/operations.fr.md](docs/operations.fr.md).
 
 ---
 
-## Configuration
+## ⚙️ Configuration
 
 ### `config/config.json`
 
@@ -267,106 +394,7 @@ Patterns d'extraction par provider : domaine expéditeur, dossier source, expres
 
 ---
 
-## Le ledger (`logs/email_ledger.json`)
-
-Fichier de suivi partagé entre `fetch_gmail.py`, `rename_eml.py` et `extract_eml.py`, qui remplace l'ancien `logs/eml_index.csv`. C'est un unique objet JSON indexé par Message-ID, une entrée par email :
-
-```json
-{
-  "<msg-1@example.com>": {
-    "gmail_id": "18f2a9c7b3e4d501",
-    "fichier": "indeed/20260806-1032-foo.eml",
-    "date_email": "2026-08-06T10:32:00+0200",
-    "fetched_at": "2026-08-06T10:35:12Z",
-    "indexed_at": "2026-08-06T10:35:12Z",
-    "statut_extraction": "PENDING"
-  }
-}
-```
-
-- `gmail_id` : l'ID du message côté API Gmail. `"before_gmail_api"` pour les entrées issues de la migration depuis l'ancien `eml_index.csv`, `"manual"` pour les fichiers indexés par `rename_eml.py` sans jamais avoir été récupérés via l'API (déposés à la main dans `sources/`).
-- `fichier` : chemin du fichier relatif à `sources/`.
-- `date_email` : l'en-tête `Date` de l'email, converti en timestamp ISO 8601 avec décalage horaire.
-- `fetched_at` : timestamp UTC du téléchargement par `fetch_gmail.py`. Pour les entrées migrées depuis l'ancien `eml_index.csv`, il prend la même valeur que `indexed_at` (colonne `Date_indexation` d'origine), il n'est pas vide.
-- `indexed_at` : timestamp UTC du dernier passage de `rename_eml.py` sur ce fichier.
-- `statut_extraction` : `PENDING`, `OK`, `PARTIEL`, `ERREUR` ou `IGNORE`, renseigné par `extract_eml.py` une fois le fichier traité.
-
----
-
-## Déduplication
-
-La clé de dédup (`Cle_dedup`) est construite à partir de :
-- l'entreprise normalisée (minuscules, sans accents ni tirets)
-- la ville normalisée
-- un slug du titre (sans mots vides ni mentions H/F, tronqué à 25 caractères)
-
-Format : `entreprise|ville|titreslugtronque`
-
-Si une offre avec la même clé existe déjà dans `offres.csv`, la colonne `Doublon_ID` est renseignée avec l'ID de la première occurrence.
-
----
-
-## Blacklist de titres
-
-Les termes définis dans `blacklist_titres` (config.json) sont recherchés dans le titre à chaque extraction, sans sensibilité à la casse ni aux accents.
-
-Si un titre correspond :
-- `Raison_exclusion` : `Blacklisté: <terme>`
-- `Notes` : `⛔ Blacklisté: <terme>`
-
-La ligne est conservée dans le CSV et importée normalement dans Sheets.
-
----
-
-## Détection stage/alternance
-
-Les termes définis dans `stage_alternance_titres` (config.json, ex : "stage", "alternance") sont
-recherchés dans le titre à chaque extraction, sans sensibilité à la casse ni aux accents, de la
-même façon que la blacklist de titres. Ce test n'est effectué que si le titre n'est pas déjà
-blacklisté.
-
-Si un titre correspond : `Raison_exclusion` prend la valeur `Stage/Alternance`, une des valeurs
-déjà présentes dans la liste déroulante de la colonne R.
-
-La ligne est conservée dans le CSV et importée normalement dans Sheets.
-
----
-
-## Détection hors stack
-
-Les tags définis dans `hors_stack_tags` (config.json, ex : "Java", "C++", "C#", ".Net") sont
-comparés à la colonne `Stack` détectée pour l'offre. Ce test n'est effectué que si le titre n'est
-pas déjà blacklisté ni marqué comme stage/alternance.
-
-Si le `Stack` contient un de ces tags : `Raison_exclusion` prend la valeur `Hors stack`, une des
-valeurs déjà présentes dans la liste déroulante de la colonne R. Comme le détecteur de stack
-recherche des mots entiers, "Java" ne matche jamais une mention de "JavaScript" (taggée `JS`), donc
-une offre JS/TS n'est pas concernée ici.
-
-La ligne est conservée dans le CSV et importée normalement dans Sheets.
-
----
-
-## Google Sheets - import et mise en forme
-
-**Import :** désormais automatisé par `sheets_sync.py` (voir ci-dessus). L'import manuel (Données → Importer → Ajouter à la fin de la feuille, en sélectionnant `output/import_YYYYMMDD.csv`) n'est plus le chemin normal, mais reste utilisable en secours si `sheets_sync.py` est bloqué ou indisponible.
-
-**Mise en forme conditionnelle** (configurée une fois sur la feuille, plage `A2:U`) :
-
-| Priorité | Couleur | Formule | Signification |
-|----------|---------|---------|---------------|
-| 1 (haute) | 🟡 Jaune | `=$H2<>""` | Doublon |
-| 2 | 🔴 Rouge | `=ISNUMBER(SEARCH("Blacklist";$T2))` | Blacklisté |
-
-> Colonnes de référence : A=ID, B=Traite, C=Date_decouverte, D=Source, E=Titre, F=Entreprise, G=Cle_dedup, H=Doublon_ID, I=Ville, J=Dept, K=Type_contrat, L=Salaire_min, M=Salaire_max, N=URL, O=URL_qualite, P=URL_redirect, Q=Stack, R=Raison_exclusion, S=Date_candidature, T=Notes, U=Message_ID
->
-> Les colonnes A à T n'ont pas changé depuis avant l'intégration Gmail. `Message_ID` a été ajoutée en dernière position (U) plutôt qu'insérée, pour que les formules de mise en forme conditionnelle ci-dessus (et toute autre formule référençant une colonne par sa lettre) continuent de fonctionner sans modification.
->
-> La feuille porte aussi deux autres règles au niveau des lignes non détaillées ici (surlignage alternance/stage, désormais redondant avec la détection en amont décrite dans [Détection stage/alternance](#détection-stagealternance), et surlignage du statut "En cours", ce dernier limité à la colonne A). `sheets_sync.py` étend automatiquement la plage de lignes des quatre règles quand il ajoute de nouvelles lignes, en conservant la portée de colonnes propre à chacune.
-
----
-
-## Tests
+## 🧪 Tests
 
 ```bash
 uv sync
@@ -381,47 +409,27 @@ Objectifs de couverture (`codecov.yml`) : projet 85 % (±2 %), patch 90 % (±5 %
 
 ---
 
-## Ajouter un provider
-
-1. Créer `sources/<provider>/`
-2. Ajouter une entrée dans `config/scraping_patterns.json`
-3. Implémenter `extract_<provider>(html, msg, patterns)` dans un nouveau `extract/providers/<provider>.py`
-4. L'importer et l'ajouter dans la table `EXTRACTORS` de `extract/providers/__init__.py`
-5. Ajouter des tests dans `tests/extract/providers/test_<provider>.py`
-6. Tester : `uv run extract_eml.py --dry-run`
-
----
-
-## Roadmap
+## 🗺️ Feuille de route
 
 Voir [docs/roadmap.fr.md](docs/roadmap.fr.md).
 
 ---
 
-## À propos
+## 📝 À propos
 
 Projet personnel à double objectif :
 
-- **Répondre à un besoin réel** — centraliser des alertes emploi dispersées entre sept providers et jusqu'à une dizaine d'emails par jour dans un Google Sheet unique, dédoublonné, filtré et toujours à jour
-- **Portfolio** — démontre un pipeline structuré et testé : intégrations OAuth2 (Gmail + Sheets), parsing HTML par regex par provider, déduplication cross-provider, et un verrou d'erreur persistant qui protège la feuille de production contre les synchronisations partielles
+- **Répondre à un besoin réel** : centraliser des alertes emploi dispersées entre sept providers et jusqu'à une dizaine d'emails par jour dans un Google Sheet unique, dédoublonné, filtré et toujours à jour
+- **Portfolio** : démontre un pipeline structuré et testé : intégrations OAuth2 (Gmail + Sheets), parsing HTML par regex par provider, déduplication cross-provider, et un verrou d'erreur persistant qui protège la feuille de production contre les synchronisations partielles
 
 ---
 
-## 🛠️ Stack technique
+## 🤝 Contribuer
 
-| Couche | Technologie |
-|---|---|
-| Langage | ![Python](https://img.shields.io/badge/Python_3.14-3776AB?logo=python&logoColor=white&style=flat-square) |
-| Fetch email | ![Gmail API](https://img.shields.io/badge/Gmail_API-EA4335?logo=gmail&logoColor=white&style=flat-square) OAuth2 |
-| Sync feuille | ![Google Sheets API](https://img.shields.io/badge/Google_Sheets_API-34A853?logo=googlesheets&logoColor=white&style=flat-square) |
-| Géocodage fallback | ![OpenStreetMap](https://img.shields.io/badge/Nominatim_(OSM)-7EBC6F?logo=openstreetmap&logoColor=white&style=flat-square) |
-| Tests | ![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white&style=flat-square) |
-| Linting | ![Ruff](https://img.shields.io/badge/Ruff-D7FF64?logo=ruff&logoColor=black&style=flat-square) |
-| Typage | ![mypy](https://img.shields.io/badge/mypy-2A6DB2?logo=python&logoColor=white&style=flat-square) |
-| Pre-commit | ![pre-commit](https://img.shields.io/badge/pre--commit-FAB040?logo=precommit&logoColor=black&style=flat-square) |
+Voir [CONTRIBUTING.fr.md](docs/i18n/fr/CONTRIBUTING.fr.md) pour l'installation, les tests, les conventions de branches et de commits, et le déroulé des pull requests.
 
 ---
 
-## Licence
+## 📋 Licence
 
 [MIT](LICENSE)

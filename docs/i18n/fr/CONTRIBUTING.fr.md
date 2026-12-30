@@ -35,7 +35,7 @@ Les trois doivent passer avant d'ouvrir une pull request.
 ## Workflow
 
 1. Forker le dépôt et créer une branche à partir de `main`.
-2. Faire la modification, avec des tests la couvrant (voir la section [Tests](../../../README.fr.md#tests) du README).
+2. Faire la modification, avec des tests la couvrant (voir la section [Tests](../../../README.fr.md#-tests) du README).
 3. Committer en suivant la convention ci-dessous.
 4. Pousser et ouvrir une pull request contre `main`.
 5. La CI doit passer avant relecture.

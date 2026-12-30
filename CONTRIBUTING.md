@@ -35,7 +35,7 @@ All three must pass before opening a pull request.
 ## Workflow
 
 1. Fork the repository and create a branch off `main`.
-2. Make your change, with tests covering it (see the [Testing](README.md#testing) section of the README).
+2. Make your change, with tests covering it (see the [Testing](README.md#-testing) section of the README).
 3. Commit following the convention below.
 4. Push and open a pull request against `main`.
 5. CI must pass before review.
